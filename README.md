@@ -1,6 +1,6 @@
 # App Liquidité — tableau de bord d'un assureur prévoyance
 
-*Accompagne l'article de Matthieu Moreau et Frédéric Planchet, « Mesurer la liquidité des actifs financiers :
+*Accompagne l'article de Matthieu Moreau-Le Breton et Frédéric Planchet, « Mesurer la liquidité des actifs financiers :
 liquidité juridique, liquidité financière et indicateur synthétique. Application à la gestion actif-passif d'un assureur prévoyance » (15/10/2026).*
 
 Site web (Dash / Plotly) : tableau de bord ALM d'un assureur prévoyance fictif, centré sur le **risque de liquidité**.

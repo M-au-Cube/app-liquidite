@@ -1,6 +1,6 @@
 """
 App Liquidité — tableau de bord ALM d'un assureur prévoyance, centré sur le risque de liquidité.
-Accompagne l'article de M. Moreau et F. Planchet « Mesurer la liquidité des actifs financiers ».
+Accompagne l'article de M. Moreau-Le Breton et F. Planchet « Mesurer la liquidité des actifs financiers ».
 
 Lancement local :   python app.py            (http://127.0.0.1:8050)
 Production :        gunicorn app:server
@@ -89,12 +89,13 @@ app.layout = html.Div(className="app", children=[
     ]),
     html.Footer(className="footer", children=[
         html.Div(className="footer-inner", children=[
-            html.Span(["© 2026 Matthieu Moreau, Frédéric Planchet — article du 15/10/2026 · ",
+            html.Span(["© 2026 Matthieu Moreau-Le Breton (",
                        html.A("site-mmlb.onrender.com", href="https://site-mmlb.onrender.com", target="_blank", rel="noopener",
                               className="footer-link"),
-                       " · ",
+                       "), Frédéric Planchet (",
                        html.A("ressources-actuarielles.net", href="https://www.ressources-actuarielles.net/", target="_blank",
-                              rel="noopener", className="footer-link")]),
+                              rel="noopener", className="footer-link"),
+                       ") — article du 15/10/2026"]),
             html.Span("Données fictives calibrées, à visée pédagogique. Ceci n'est pas un conseil en investissement.")])]),
 ])
 
