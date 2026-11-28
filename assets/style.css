@@ -183,6 +183,9 @@ details.code .dl { font-size: 12px; margin: 6px 0; display: inline-block; }
 .footer { background: var(--white); border-top: 1px solid var(--line); }
 .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 18px 32px; font-size: 12px; color: var(--grey); }
 
+.footer-link { color: var(--navy); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.footer-link:hover { text-decoration: underline; }
+
 .graph { width: 100%; }
 
 /* ------------------------------------------------ adaptatif */

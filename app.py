@@ -89,7 +89,12 @@ app.layout = html.Div(className="app", children=[
     ]),
     html.Footer(className="footer", children=[
         html.Div(className="footer-inner", children=[
-            html.Span("© 2026 Matthieu Moreau, Frédéric Planchet — article du 15/10/2026"),
+            html.Span(["© 2026 Matthieu Moreau, Frédéric Planchet — article du 15/10/2026 · ",
+                       html.A("site-mmlb.onrender.com", href="https://site-mmlb.onrender.com", target="_blank", rel="noopener",
+                              className="footer-link"),
+                       " · ",
+                       html.A("ressources-actuarielles.net", href="https://www.ressources-actuarielles.net/", target="_blank",
+                              rel="noopener", className="footer-link")]),
             html.Span("Données fictives calibrées, à visée pédagogique. Ceci n'est pas un conseil en investissement.")])]),
 ])
 
