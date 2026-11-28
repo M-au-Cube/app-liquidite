@@ -1,21 +1,19 @@
-# Mesurer la liquidité en finance — application interactive
+# App Liquidité — tableau de bord d'un assureur prévoyance
 
-*Version du 15/10/2026 — Matthieu Moreau, Frédéric Planchet*
+*Accompagne l'article de Matthieu Moreau et Frédéric Planchet, « Mesurer la liquidité des actifs financiers :
+liquidité juridique, liquidité financière et indicateur synthétique. Application à la gestion actif-passif d'un assureur prévoyance » (15/10/2026).*
 
-Application Streamlit (français, anglais, allemand) accompagnant l'article
-« Mesurer la liquidité des actifs financiers : liquidité juridique, liquidité financière et indicateur synthétique.
-Application à la gestion actif-passif d'un assureur prévoyance ».
+Site web (Dash / Plotly) : tableau de bord ALM d'un assureur prévoyance fictif, centré sur le **risque de liquidité**.
+Tous les paramètres du passif et de l'actif se règlent à la main avec des curseurs (panneau « Paramètres »).
 
-| Onglet | Contenu interactif |
+| Page | Contenu |
 |---|---|
-| Accueil | Concepts, surface ΔPTV, résultats de l'article |
-| Actifs cotés | Loi d'impact en racine carrée, coût ΔP(Q,t), quantile 99,5 %, surface 3D |
-| Actifs non cotés | Modèle d'enchère poissonnien, décote selon le délai, nombre d'acheteurs N* |
-| Liquidité juridique | Délai minimal de cession, notation lettrée A–F |
-| Indicateur synthétique | L = x·I₁ + (1−x)·I₂, calibration de x*, carte de liquidité |
-| ALM prévoyance | Stress de passif, échelle de liquidité, ratio RL, allocation |
-| Données de l'article | Historiques fictifs calibrés 2015-2025 |
-| Codes Python de l'article | Tous les scripts de l'article, consultables et téléchargeables |
+| Vue d'ensemble | Bilan, résultat attendu, synthèse du risque de liquidité, alertes |
+| Risque de liquidité | Échelle de liquidité, ratios RL par horizon, horizon de survie, plan et coût de liquidation, notes A–F |
+| Passif | Provisions techniques, flux mensuels central / stress, besoins de trésorerie simulés (4 000 scénarios) |
+| Actif | Allocation, rendement / volatilité, choc de marché, corrélations |
+| Méthodes | Modèles de l'article : impact en racine carrée (cotés), enchère poissonnienne (non cotés), indicateur synthétique |
+| Données & codes | Historiques fictifs 2015-2025, fichiers et scripts Python téléchargeables |
 
 Données fictives calibrées, à visée pédagogique — ce n'est pas un conseil en investissement.
 
@@ -23,36 +21,32 @@ Données fictives calibrées, à visée pédagogique — ce n'est pas un conseil
 
 ```bash
 pip install -r requirements.txt
-streamlit run app.py
+python app.py            # http://127.0.0.1:8050
 ```
 
 ## Structure
 
 ```
-app.py            application Streamlit
-i18n.py           textes FR / EN / DE
-models.py         modèles de liquidité (fonctions pures)
-data/             résultats et données fictives de l'article
-article_code/     scripts Python ayant produit l'article
-requirements.txt  dépendances
-.streamlit/       thème
+app.py          site Dash : mise en page, navigation, panneau de paramètres, téléchargements
+engine.py       moteur ALM : bilan, performance, flux de passif, liquidité mobilisable, alertes
+models.py       modèles de liquidité de l'article (fonctions pures)
+pages.py        pages Vue d'ensemble, Risque de liquidité, Passif, Actif
+methods.py      pages Méthodes et Données & codes
+figures.py      thème graphique (marine, gris, blanc) et graphiques Plotly
+assets/         feuille de style
+data/           résultats et données fictives de l'article
+article_code/   scripts Python ayant produit l'article
+render.yaml     déploiement Render
 ```
 
 ## Déployer sur Render
 
-Le fichier `render.yaml` décrit le service (Blueprint Render) :
+`render.yaml` décrit le service : build `pip install -r requirements.txt`, démarrage
+`gunicorn app:server --bind 0.0.0.0:$PORT --workers 2 --timeout 120`, Python 3.12.3, contrôle de santé `/sante`.
 
-- build : `pip install -r requirements.txt`
-- démarrage : `streamlit run app.py --server.port $PORT --server.address 0.0.0.0`
-- Python 3.12.3 (`.python-version` + variable `PYTHON_VERSION`)
-- contrôle de santé : `/_stcore/health`
-
-Étapes :
-
-1. Pousser ce dossier dans un dépôt GitHub (branche `main`).
-2. Sur <https://dashboard.render.com> → **New** → **Blueprint**, choisir le dépôt : Render lit `render.yaml` et crée le service `app-liquidite`.
-   (Variante manuelle : **New** → **Web Service**, runtime Python, mêmes commandes build / start.)
-3. Cliquer sur **Apply** / **Deploy**. L'URL publique est du type `https://app-liquidite.onrender.com`.
-4. Chaque `git push` sur `main` redéploie automatiquement.
+1. Pousser le dépôt sur GitHub (branche `main`).
+2. Sur <https://dashboard.render.com> → **New** → **Blueprint**, choisir le dépôt, puis **Apply**.
+   Si le service existe déjà, il suffit de pousser : Render redéploie automatiquement.
+3. L'URL publique est du type `https://app-liquidite.onrender.com`.
 
 Sur le plan gratuit, le service se met en veille après 15 min d'inactivité ; le premier accès suivant prend ~1 minute.

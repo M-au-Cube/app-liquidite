@@ -101,17 +101,33 @@ def x_star(I1, I2, S):
 
 
 # ---------------------------------------------------------------- ALM prévoyance
+def multipliers(mort=1.0, ij=1.0, prem_drop=0.0, NM=12):
+    """Multiplicateurs mensuels du scénario : décès, arrêts de travail, invalidité, cotisations."""
+    m = np.arange(NM)
+    mort_m = np.where(m < 6, mort, 1.0)
+    ij_m = np.where(m < 3, ij, np.where(m < 9, 1 + 0.4 * (ij - 1), 1 + 0.1 * (ij - 1)))
+    inv_m = np.where(m < 6, 1.0, 1 + 0.15 * (ij - 1))          # bascule incapacité -> invalidité
+    prem_m = np.where(m < 1, 1 - min(1.0, 2.25 * prem_drop), 1 - prem_drop)
+    return mort_m, ij_m, inv_m, prem_m
+
+
+def expected_flows(mort=1.0, ij=1.0, prem_drop=0.0, one_off=0.0, NM=12,
+                   prem=14.0, ij0=4.5, inval=3.0, rentes=0.8, frais=1.6, lam=25, sev=0.110):
+    """Flux mensuels moyens (M€) par poste : dict de tableaux de longueur NM."""
+    mort_m, ij_m, inv_m, prem_m = multipliers(mort, ij, prem_drop, NM)
+    oo = np.zeros(NM); oo[0] = one_off
+    return {"Cotisations": prem * prem_m, "Décès": lam * sev * mort_m, "Incapacité (IJ)": ij0 * ij_m,
+            "Invalidité": inval * inv_m, "Rentes": np.full(NM, rentes), "Frais": np.full(NM, frais),
+            "Sortie exceptionnelle": oo}
+
+
 def simulate_liabilities(mort=1.5, ij=2.0, prem_drop=0.20, one_off=25.0, NS=4000, NM=12, seed=2027,
                          prem=14.0, ij0=4.5, inval=3.0, rentes=0.8, frais=1.6, lam=25, sev=0.110, cv=0.8):
     """Besoin de trésorerie cumulé (M€) : NS scénarios × NM mois (> 0 : sorties nettes)."""
     g = np.random.default_rng(seed)
-    m = np.arange(NM)
-    lam_m = lam * np.where(m < 6, mort, 1.0)
-    ij_m = np.where(m < 3, ij, np.where(m < 9, 1 + 0.4 * (ij - 1), 1 + 0.1 * (ij - 1)))
-    inv_m = np.where(m < 6, 1.0, 1 + 0.15 * (ij - 1))
-    prem_m = np.where(m < 1, 1 - min(1.0, 2.25 * prem_drop), 1 - prem_drop)
+    mort_m, ij_m, inv_m, prem_m = multipliers(mort, ij, prem_drop, NM)
+    lam_m = lam * mort_m
     n = g.poisson(np.broadcast_to(lam_m, (NS, NM)))
-    s2 = np.log(1 + cv ** 2); mu = np.log(sev) - s2 / 2
     # somme de n log-normales ≈ n × moyenne + bruit gaussien (approximation suffisante pour l'illustration)
     dc = n * sev + np.sqrt(n) * sev * cv * g.standard_normal((NS, NM))
     flows = (dc + ij0 * ij_m * g.lognormal(-0.005, 0.10, (NS, NM)) + inval * inv_m * g.lognormal(-0.00125, 0.05, (NS, NM))
@@ -121,11 +137,14 @@ def simulate_liabilities(mort=1.5, ij=2.0, prem_drop=0.20, one_off=25.0, NS=4000
 
 
 def need_at(cum, h, q=0.995):
+    return float(np.quantile(cum_at(cum, h), q))
+
+
+def cum_at(cum, h):
+    """Besoin cumulé à h jours, par scénario (interpolation linéaire intra-mensuelle)."""
     mth = h / 30.4; j = int(np.floor(mth)); fr = mth - j
     NM = cum.shape[1]
     if j >= NM:
-        x = cum[:, -1]
-    else:
-        prev = cum[:, j - 1] if j >= 1 else 0
-        x = prev + fr * (cum[:, j] - prev)
-    return float(np.quantile(x, q))
+        return cum[:, -1]
+    prev = cum[:, j - 1] if j >= 1 else 0
+    return prev + fr * (cum[:, j] - prev)
